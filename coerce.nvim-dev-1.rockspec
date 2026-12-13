@@ -22,22 +22,7 @@ test_dependencies = {
 }
 
 build = {
+	-- No module list: LuaRocks picks up every module in lua/, and lazy.nvim treats
+	-- a builtin build without modules as a plain Lua plugin that needs no build.
 	type = "builtin",
-	modules = {
-		coerce = "lua/coerce.lua",
-		["coerce.case"] = "lua/coerce/case.lua",
-		["coerce.conversion"] = "lua/coerce/conversion.lua",
-		["coerce.keymap"] = "lua/coerce/keymap.lua",
-		["coerce.operator"] = "lua/coerce/operator.lua",
-		["coerce.region"] = "lua/coerce/region.lua",
-		["coerce.selector"] = "lua/coerce/selector.lua",
-		["coerce.string"] = "lua/coerce/string.lua",
-		["coerce.table"] = "lua/coerce/table.lua",
-		["coerce.transformer"] = "lua/coerce/transformer.lua",
-		["coerce.vim"] = "lua/coerce/vim.lua",
-		["coerce.vim.api"] = "lua/coerce/vim/api.lua",
-		["coerce.vim.fn"] = "lua/coerce/vim/fn.lua",
-		["coerce.vim.lsp"] = "lua/coerce/vim/lsp.lua",
-		["coerce.visual"] = "lua/coerce/visual.lua",
-	},
 }

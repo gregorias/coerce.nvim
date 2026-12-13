@@ -17,6 +17,8 @@ The format is based on [Keep a Changelog][kac], and this project adheres to
 
 ### Fixed
 
+- Fixed installation with Lazy failing on a stale rockspec module list.
+
 ### Security
 
 ### Chores
