@@ -11,9 +11,7 @@ numeronym.
 ------------------------------------------------------------------------------
 ⚡️ REQUIREMENTS                                         *coerce-requirements*
 
-- Neovim 0.11+
-- Required plugin dependencies:
-  - Coop https://github.com/gregorias/coop.nvim
+- Neovim 0.13+
 - Optional plugin dependencies:
   - Which Key https://github.com/folke/which-key.nvim
 

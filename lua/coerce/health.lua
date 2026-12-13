@@ -6,13 +6,12 @@ local M = {}
 ---@return nil
 M.check = function()
 	vim.health.start("Coerce")
-	local coop_status = pcall(require, "coop")
-	if coop_status then
-		vim.health.ok("Coop found.")
+	if vim.fn.has("nvim-0.13") == 1 then
+		vim.health.ok("Neovim 0.13+ found.")
 	else
 		vim.health.error(
-			"Coop not found.",
-			"Coerce requires gregorias/coop.nvim to work. Add Coop to your plugins."
+			"Neovim 0.13+ not found.",
+			"Coerce requires Neovim 0.13+, because it uses vim.async. Upgrade Neovim or downgrade Coerce."
 		)
 	end
 	local which_key_status = pcall(require, "which-key")

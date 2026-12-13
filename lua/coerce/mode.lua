@@ -16,11 +16,9 @@ M.normal_mode = {
 	selector = selector_m.select_current_word,
 	transformer = function(selected_region, apply)
 		local transformer_m = require("coerce.transformer")
-		return require("coop").spawn(
-			transformer_m.transform_lsp_rename_with_local_failover,
-			selected_region,
-			apply
-		)
+		return vim.async
+			.run(transformer_m.transform_lsp_rename_with_local_failover, selected_region, apply)
+			:raise_on_error()
 	end,
 }
 

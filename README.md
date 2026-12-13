@@ -20,9 +20,7 @@ manipulation, e.g., turning selected text into its numeronym.
 
 ## ⚡️ Requirements
 
-- Neovim 0.11+
-- Required plugin dependencies:
-  - [Coop][Coop]
+- Neovim 0.13+ (If you use Neovim 0.11 or 0.12, use v5 with coop.nvim)
 - Optional plugin dependencies:
   - [Which Key][which-key]
 
@@ -257,8 +255,6 @@ The logo is based on
 
 ## 🔗 See also
 
-- [Coop](https://github.com/gregorias/coop.nvim) — My Neovim plugin for
-  structured concurrency with coroutines.
 - [Toggle](https://github.com/gregorias/toggle.nvim) — My Neovim plugin for
   toggling options.
 
@@ -267,7 +263,6 @@ The logo is based on
 [nvim-notify]: https://github.com/rcarriga/nvim-notify
 [text-case]: https://github.com/johmsalas/text-case.nvim
 [which-key]: https://github.com/folke/which-key.nvim
-[Coop]: https://github.com/gregorias/coop.nvim
 [Legendary]: https://github.com/mrjones2014/legendary.nvim
 [Lazy]: https://github.com/folke/lazy.nvim
 [Numeronym]: https://en.wikipedia.org/wiki/Numeronym#Numerical_contractions

@@ -65,7 +65,7 @@ describe("coerce.vim.lsp", function()
 
 				local result = false
 
-				require("coop").spawn(function()
+				vim.async.run(function()
 					result = cvim.lsp.rename("bar")
 				end)
 

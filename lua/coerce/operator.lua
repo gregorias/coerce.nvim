@@ -49,10 +49,10 @@ end
 ---@param movement string The movement to be used for the operator.
 ---@return coerce.Region selection_region The selected region.
 M.operator = function(mode, movement)
-	local mmode = require("coop.task-utils").cb_to_tf(function(cb)
+	local mmode = vim.async.await(function(cb)
 		M.operator_cb(cb)
 		vim.api.nvim_feedkeys(movement, mode, false)
-	end)()
+	end)
 	local selected_region = M.get_selected_region(mmode)
 	return selected_region
 end

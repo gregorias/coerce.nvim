@@ -6,6 +6,41 @@ local pack = function(...)
 	return { n = select("#", ...), ... }
 end
 
+--- Sends an LSP request and waits for its response.
+---
+--- This is a task function. Closing the task cancels the request.
+---
+--- Returns the arguments of the LSP response handler: `err, result, ctx, config`.
+---
+---@async
+---@param client any The vim.lsp.Client.
+---@param method string
+---@param params table
+---@param bufnr integer
+---@return any ...
+local function request(client, method, params, bufnr)
+	return vim.async.await(function(cb)
+		local ok, request_id = client:request(method, params, cb, bufnr)
+		if not ok or request_id == nil then
+			cb({ code = -32603, message = "Client " .. client.name .. " has shut down." }, nil, {
+				method = method,
+				client_id = client.id,
+				bufnr = bufnr,
+				params = params,
+			})
+			return
+		end
+		return {
+			close = function(_, done)
+				client:cancel_request(request_id)
+				if done then
+					done()
+				end
+			end,
+		}
+	end)
+end
+
 --- Returns whether any LSP client supports the rename method.
 --
 --- This function only considers clients connected to the current buffer. We are not interested in
@@ -53,7 +88,6 @@ function M.rename(new_name)
 	end
 
 	local win = api.nvim_get_current_win()
-	local request = require("coop.lsp.client").request
 
 	---@async
 	---@param name string

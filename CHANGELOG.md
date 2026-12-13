@@ -11,9 +11,14 @@ The format is based on [Keep a Changelog][kac], and this project adheres to
 
 ### Changed
 
+- **Breaking:** Coerce now requires Neovim 0.13+. It uses Neovim’s built-in
+  `vim.async` instead of Coop.
+
 ### Deprecated
 
 ### Removed
+
+- Removed the dependency on [Coop](https://github.com/gregorias/coop.nvim).
 
 ### Fixed
 

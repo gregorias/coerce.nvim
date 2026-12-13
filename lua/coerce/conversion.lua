@@ -60,9 +60,11 @@ end
 ---@param notify function
 ---@return nil
 M.spawn_coerce = function(mode, case, notify)
-	require("coop").spawn(function()
-		M.coerce_and_post(mode, case, notify)
-	end)
+	vim.async
+		.run(function()
+			M.coerce_and_post(mode, case, notify)
+		end)
+		:raise_on_error()
 end
 
 return M
