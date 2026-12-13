@@ -23,6 +23,12 @@ The format is based on [Keep a Changelog][kac], and this project adheres to
 
 ### Chores
 
+## TBR — 2026-12-13
+
+### Fixed
+
+- Fixed installation with Lazy failing on a stale rockspec module list.
+
 ## 6.0.0 — 2026-12-13
 
 ### Added
