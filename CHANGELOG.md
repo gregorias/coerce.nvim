@@ -11,6 +11,22 @@ The format is based on [Keep a Changelog][kac], and this project adheres to
 
 ### Changed
 
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+### Chores
+
+## TBR — 2026-12-13
+
+### Added
+
+### Changed
+
 - **Breaking:** Coerce now requires Neovim 0.13+. It uses Neovim’s built-in
   `vim.async` instead of Coop.
 
