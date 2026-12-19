@@ -20,9 +20,6 @@ end
 ---@param cb fun(region_or_error: coerce.Region | string) The callback to return the selected region to.
 M.select_with_motion = function(cb)
 	local operator_m = require("coerce.operator")
-	-- The i-mode is important. We might be running within a feedkeys() call, so we need to insert
-	-- the operator into the typeahead buffer immediately before the motion.
-	-- The n-mode is also important. We don’t want user remaps of g@ to interfere with the operator.
 	operator_m.operator_cb(function(mmode)
 		local selected_region = operator_m.get_selected_region(mmode)
 		cb(selected_region)

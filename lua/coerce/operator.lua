@@ -27,9 +27,12 @@ M.motion_modes = {
 ---@param user_operator_cb fun(motion_mode) The operator callback.
 M.operator_cb = function(user_operator_cb)
 	vim.o.operatorfunc = user_operator_cb
-	-- 'i' to insert. If we the user has typed "gUe" for uppercasing till end of the word and `gU`
+	-- 'i' to insert. If the user has typed "gUe" for uppercasing till end of the word and `gU`
 	-- calls `operator_cb`, then `g@` needs to be inserted before the 'e'.
-	-- 'n' to not remap. We want to trigger the operator.
+	-- Alternatively, if feedkeys() is used to insert "gUe" into the typeahead buffer, then
+	-- similarly we need to insert `g@` before 'e'.
+	-- 'n' to not remap. We want to trigger the operator, and we don’t want custom keymaps to
+	-- interfere.
 	vim.api.nvim_feedkeys("g@", "in", false)
 end
 
