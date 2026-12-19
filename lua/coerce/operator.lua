@@ -16,9 +16,6 @@ M.motion_modes = {
 	BLOCK = "block",
 }
 
--- A hidden variable to store the operator callback.
-M._operator_cb = nil
-
 --- Triggers an operator.
 ---
 --- This function sets the operatorfunc option to the provided callback and immediately triggers the
@@ -29,8 +26,7 @@ M._operator_cb = nil
 ---
 ---@param user_operator_cb fun(motion_mode) The operator callback.
 M.operator_cb = function(user_operator_cb)
-	M._operator_cb = user_operator_cb
-	vim.o.operatorfunc = "v:lua.require'coerce.operator'._operator_cb"
+	vim.o.operatorfunc = user_operator_cb
 	-- 'i' to insert. If we the user has typed "gUe" for uppercasing till end of the word and `gU`
 	-- calls `operator_cb`, then `g@` needs to be inserted before the 'e'.
 	-- 'n' to not remap. We want to trigger the operator.
