@@ -23,6 +23,9 @@ The format is based on [Keep a Changelog][kac], and this project adheres to
 
 ### Chores
 
+- `jj check` now checks the working copy once and lints only the current commit
+  message, instead of checking out every unpushed change.
+
 ## 6.0.1 — 2026-12-13
 
 ### Fixed
