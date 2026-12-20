@@ -150,42 +150,53 @@ The default configuration looks like so:
     require"coerce".setup{
       -- If you don’t like the default cases, you can override this.
       cases = require"coerce".default_cases,
+      -- If you don’t like the default modes, you can override this.
+      modes = require"coerce".default_modes,
     }
 <
 
 REGISTER A NEW CASE                                     *coerce-register-case*
 
-You can register a new case after setup like so:
+You can register a new case by passing it to setup along with the default cases:
 
 >lua
-    require"coerce".register_case{
+    local lowercase = {
       keymap = "l",
       case = function(str)
         return vim.fn.tolower(str)
       end,
       description = "lowercase",
     }
+    local cases = vim.deepcopy(require"coerce".default_cases)
+    vim.list_extend(cases, { lowercase })
+    require"coerce".setup{ cases = cases }
 <
 
 REGISTER A NEW MODE                                     *coerce-register-mode*
 
-You can register a new mode like so:
+You can register a new mode by passing it to setup along with the default modes.
+Coerce exposes each mode as `<Plug>(coerce-{name})`:
 
 >lua
-    ---@type coerce.Mode
     local foo_mode = {
-      selector = function(cb)
-        local s, e = -- Your function that finds start and end points.
-                     -- For example, returning {0, 0}, {0, 5} selects the first 6
-                     -- characters of the current buffer.
-        local region_m = require"coerce.region"
-        cb(region_m(region_m.modes.INLINE, s, e))
-      end,
-      transformer = require"coerce.transformer".transform_local,
+      name = "foo",
+      vim_mode = "x",
+      coerce_mode = {
+        selector = function(cb)
+          local s, e = -- Your function that finds start and end points.
+                       -- For example, returning {0, 0}, {0, 5} selects the
+                       -- first 6 characters of the current buffer.
+          local region_m = require"coerce.region"
+          cb(region_m.region(region_m.modes.CHAR, s, e))
+        end,
+        transformer = require"coerce.transformer".transform_local,
+      },
+      description = "Coerce with foo mode",
     }
-    vim.keymap.set("v", "<leader>cf", function()
-      require"coerce.keymaps".action(foo_mode)
-    end, { desc = "Coerce with foo mode" })
+    local modes = vim.deepcopy(require"coerce".default_modes)
+    vim.list_extend(modes, { foo_mode })
+    require"coerce".setup{ modes = modes }
+    vim.keymap.set("x", "<leader>cf", "<Plug>(coerce-foo)", { desc = "Coerce with foo mode" })
 <
 
 ==============================================================================

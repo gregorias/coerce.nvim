@@ -9,11 +9,20 @@ The format is based on [Keep a Changelog][kac], and this project adheres to
 
 ### Added
 
+- Added the `modes` setup option for registering custom modes.
+
 ### Changed
 
 ### Deprecated
 
 ### Removed
+
+- **Breaking:** Removed `require("coerce").register_case`.
+  Nobody at GitHub uses post-setup registration.
+  It makes support of static keymaps difficult.
+- **Breaking:** Removed `require("coerce.keymaps").action`.
+  Pass custom modes to setup instead.
+  Post-setup registration makes support of static keymaps difficult.
 
 ### Fixed
 

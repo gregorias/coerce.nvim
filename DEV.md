@@ -193,6 +193,12 @@ Previous version had a DSL for setting up keymaps and masking them.
 It was additional complexity, less powerful, and less flexible than direct
 keymap setting.
 
+### No dynamic mode/case registration
+
+This plugin only allows registering cases and modes in setup.
+Nobody seems to need dynamic registration and setup registration makes coding
+easier.
+
 ### Lazy initialization
 
 I did not optimize initial loading times of this plugin.

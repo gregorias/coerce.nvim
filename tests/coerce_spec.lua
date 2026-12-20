@@ -16,20 +16,48 @@ describe("coerce", function()
 	describe("register", function()
 		it("registers a new case", function()
 			local buf = test_helpers.create_buf({ "myCase" })
-			c.setup({})
-			-- Set "cr" keymap manually.
-			vim.keymap.set("n", "cr", "<Plug>(coerce-normal)")
-			c.register_case({
+			local initials = {
 				keymap = "i",
 				case = function(str)
 					return str:sub(1, 1)
 				end,
 				description = "initials",
-			})
+			}
+			local cases = vim.deepcopy(c.default_cases)
+			vim.list_extend(cases, { initials })
+			c.setup({ cases = cases })
+			-- Set "cr" keymap manually.
+			vim.keymap.set("n", "cr", "<Plug>(coerce-normal)")
 			vim.api.nvim_feedkeys("cri", "x", false)
 
 			local lines = vim.api.nvim_buf_get_lines(buf, 0, 1, true)
 			assert.are.same({ "m" }, lines)
+
+			c.teardown()
+		end)
+
+		it("registers a new mode", function()
+			local buf = test_helpers.create_buf({ "myCase yourCase" })
+			local first_six = {
+				name = "first-six",
+				vim_mode = "n",
+				coerce_mode = {
+					selector = function(cb)
+						local region_m = require("coerce.region")
+						cb(region_m.region(region_m.modes.CHAR, { 0, 0 }, { 0, 5 }))
+					end,
+					transformer = require("coerce.transformer").transform_local,
+				},
+				description = "Coerce the first six characters",
+			}
+			local modes = vim.deepcopy(c.default_modes)
+			vim.list_extend(modes, { first_six })
+			c.setup({ modes = modes })
+			vim.keymap.set("n", "cr", "<Plug>(coerce-first-six)")
+			test_helpers.execute_keys("cru", "x")
+
+			local lines = vim.api.nvim_buf_get_lines(buf, 0, 1, true)
+			assert.are.same({ "MY_CASE yourCase" }, lines)
 
 			c.teardown()
 		end)

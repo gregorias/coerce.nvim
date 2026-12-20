@@ -28,10 +28,18 @@ M.unregister_keymaps = function()
 	set_keymaps = {}
 end
 
----The main action function for coercing text. This is used by the keymaps.
+---A Coerce mode with the metadata necessary to expose it as a keymap.
+---
+---@class coerce.ModeKeymap
+---@field name string @The name of this mode. The mode is exposed as `<Plug>(coerce-{name})`.
+---@field vim_mode coerce.VimMode|coerce.VimMode[] @The Neovim mode(s) in which the keymap works.
+---@field coerce_mode coerce.Mode @The Coerce mode to run.
+---@field description string @The description of this mode.
+
+---Waits for a case character and coerces text with the matching case.
 ---
 ---@param mode coerce.Mode
-M.action = function(mode)
+local coerce = function(mode)
 	local notify = require("coerce.vim.notify").notify
 	local case_char = require("coerce.input").get_char()
 	if case_char == nil then
@@ -45,20 +53,15 @@ M.action = function(mode)
 	end
 end
 
----Registers the plugin keymaps.
-M.register_plug_keymaps = function()
-	set_keymap("n", "<Plug>(coerce-normal)", function()
-		return M.action(require("coerce.mode").normal_mode)
-	end, { desc = "Coerce word", silent = true })
-	set_keymap("n", "<Plug>(coerce-normal-no-lsp)", function()
-		return M.action(require("coerce.mode").normal_no_lsp_mode)
-	end, { desc = "Coerce word (no LSP)", silent = true })
-	set_keymap("n", "<Plug>(coerce-motion)", function()
-		return M.action(require("coerce.mode").motion_mode)
-	end, { desc = "Coerce motion", silent = true })
-	set_keymap("x", "<Plug>(coerce-visual)", function()
-		return M.action(require("coerce.mode").visual_mode)
-	end, { desc = "Coerce selection", silent = true })
+---Registers a `<Plug>` keymap for each mode.
+---
+---@param modes coerce.ModeKeymap[]
+M.register_plug_keymaps = function(modes)
+	for _, mode in ipairs(modes) do
+		set_keymap(mode.vim_mode, "<Plug>(coerce-" .. mode.name .. ")", function()
+			coerce(mode.coerce_mode)
+		end, { desc = mode.description, silent = true })
+	end
 end
 
 ---Creates Which Key expand function for case selection.
