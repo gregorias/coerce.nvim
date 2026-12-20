@@ -89,33 +89,20 @@ M.set_static_mode_case_keymaps = function(mode_keymaps)
 	end
 end
 
----Creates Which Key expand function for case selection.
+---Adds Which Key groups for each mode keymap.
 ---
----@param mode coerce.Mode
----@return fun(): wk.Spec[]
-local create_wk_expand = function(mode)
-	return function()
-		---@type wk.Spec[]
-		local ret = {}
-		for i, c in ipairs(require("coerce.cases").cases) do
-			ret[i] = {
-				[1] = c.keymap,
-				[2] = function()
-					local notify = require("coerce.vim.notify").notify
-					return require("coerce.conversion").spawn_coerce(mode, c.case, notify)
-				end,
-				desc = c.description,
-			}
-		end
-		return ret
+---@param mode_keymaps table<coerce.StaticModeKeymap>
+---@param wk table @Which Key module.
+M.add_static_which_key_groups = function(mode_keymaps, wk)
+	local spec = {}
+	for _, mode_keymap in pairs(mode_keymaps) do
+		table.insert(spec, {
+			[1] = mode_keymap.keymap,
+			group = "+" .. mode_keymap.description,
+			mode = mode_keymap.vim_mode,
+		})
 	end
+	wk.add(spec)
 end
-
-M.which_key_expand = {
-	normal_mode = create_wk_expand(require("coerce.mode").normal_mode),
-	normal_no_lsp_mode = create_wk_expand(require("coerce.mode").normal_no_lsp_mode),
-	motion_mode = create_wk_expand(require("coerce.mode").motion_mode),
-	visual_mode = create_wk_expand(require("coerce.mode").visual_mode),
-}
 
 return M

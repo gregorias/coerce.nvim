@@ -66,10 +66,12 @@ M.default_modes = {
 ---@class coerce.KeymapsConfig
 ---@field register_static_mode_case_plug_keymaps boolean
 ---@field register_static_mode_case_keymaps boolean
+---@field register_which_key_groups boolean
 
 ---@class coerce.KeymapsConfigUser
 ---@field register_static_mode_case_plug_keymaps? boolean
 ---@field register_static_mode_case_keymaps? boolean
+---@field register_which_key_groups? boolean
 
 ---The complete configuration for Coerce.
 ---
@@ -93,6 +95,7 @@ M.get_default_config = function()
 		keymaps = {
 			register_static_mode_case_plug_keymaps = false,
 			register_static_mode_case_keymaps = true,
+			register_which_key_groups = true,
 		},
 	}
 end
@@ -148,6 +151,12 @@ M.setup = function(config)
 		:totable()
 	if effective_config.keymaps.register_static_mode_case_keymaps then
 		require("coerce.keymaps").set_static_mode_case_keymaps(static_mode_keymaps)
+	end
+	if effective_config.keymaps.register_which_key_groups then
+		local ok, wk = pcall(require, "which-key")
+		if ok then
+			require("coerce.keymaps").add_static_which_key_groups(static_mode_keymaps, wk)
+		end
 	end
 end
 

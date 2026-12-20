@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog][kac], and this project adheres to
 - Added static keymaps: setup maps each mode’s `keymap` followed by a case key,
   e.g., `crs`, straight to the coercion.
   Disable them with `keymaps.register_static_mode_case_keymaps = false`.
+- Added Which Key groups for the static keymaps.
+  Disable them with `keymaps.register_which_key_groups = false`.
 
 ### Changed
 
@@ -36,6 +38,10 @@ The format is based on [Keep a Changelog][kac], and this project adheres to
   Use the static keymaps, e.g., `crs`, or `<Plug>(coerce-{mode}-{case key})`
   instead.
 - **Breaking:** Removed `require("coerce.input")`.
+- **Breaking:** Removed `require("coerce.keymaps").which_key_expand`.
+  Which Key runs expanded entries itself, so they work only at the primary
+  cursor of Neovim’s multicursor.
+  Use the `<Plug>` keymaps instead.
 - **Breaking:** Removed `require("coerce").register_case`.
   Nobody at GitHub uses post-setup registration.
   It makes support of static keymaps difficult.

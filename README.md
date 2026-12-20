@@ -160,6 +160,8 @@ require"coerce".setup{
     register_static_mode_case_plug_keymaps = false,
     -- Each mode’s keymap followed by a case key, e.g., `crs`.
     register_static_mode_case_keymaps = true,
+    -- Which Key groups for the mode keymaps.
+    register_which_key_groups = true,
   },
 }
 ```
