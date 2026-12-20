@@ -24,6 +24,10 @@ check:
       tags: documentation
       glob: "*.md"
       run: just check-links
+    check-just:
+      tags: style
+      glob: "Justfile"
+      run: just check-just
     check-yaml:
       tags: style
       glob: "*.{yml,yaml}"
@@ -36,6 +40,10 @@ format:
       tags: style
       glob: "*.lua"
       run: just format-lua
+    format-just:
+      tags: style
+      glob: "Justfile"
+      run: just format-just
     format-yaml:
       tags: style
       glob: "*.{yml,yaml}"
