@@ -12,15 +12,30 @@ The format is based on [Keep a Changelog][kac], and this project adheres to
 - Added the `modes` setup option for registering custom modes.
 - Added `<Plug>(coerce-{mode}-{case key})` keymaps for each mode and case pair,
   e.g., `<Plug>(coerce-normal-s)`.
-- Added the `keymaps` setup option for choosing which `<Plug>` keymaps to
-  register.
+- Added the `keymaps` setup option for choosing whether to register plug keymaps.
+- Added static keymaps: setup maps each mode’s `keymap` followed by a case key,
+  e.g., `crs`, straight to the coercion.
+  Disable them with `keymaps.register_static_mode_case_keymaps = false`.
 
 ### Changed
+
+- **Breaking:** Setup now maps `cr`, `co`, and `gC` followed by a case key by
+  default.
+  These keymaps shadow your own `cr`, `co`, or `gC` keymaps to `<Plug>`
+  keymaps.
+  Delete your keymaps, or disable the static keymaps.
+- **Breaking:** `require("coerce").default_modes` is now a table keyed by mode
+  name instead of a list.
 
 ### Deprecated
 
 ### Removed
 
+- **Breaking:** Removed the `<Plug>(coerce-{mode})` keymaps, which waited for a
+  case key, e.g., `<Plug>(coerce-normal)`.
+  Use the static keymaps, e.g., `crs`, or `<Plug>(coerce-{mode}-{case key})`
+  instead.
+- **Breaking:** Removed `require("coerce.input")`.
 - **Breaking:** Removed `require("coerce").register_case`.
   Nobody at GitHub uses post-setup registration.
   It makes support of static keymaps difficult.

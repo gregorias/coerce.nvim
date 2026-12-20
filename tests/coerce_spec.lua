@@ -26,8 +26,6 @@ describe("coerce", function()
 			local cases = vim.deepcopy(c.default_cases)
 			vim.list_extend(cases, { initials })
 			c.setup({ cases = cases })
-			-- Set "cr" keymap manually.
-			vim.keymap.set("n", "cr", "<Plug>(coerce-normal)")
 			vim.api.nvim_feedkeys("cri", "x", false)
 
 			local lines = vim.api.nvim_buf_get_lines(buf, 0, 1, true)
@@ -41,6 +39,7 @@ describe("coerce", function()
 			local first_six = {
 				name = "first-six",
 				vim_mode = "n",
+				keymap = "cf",
 				coerce_mode = {
 					selector = function(cb)
 						local region_m = require("coerce.region")
@@ -51,10 +50,9 @@ describe("coerce", function()
 				description = "Coerce the first six characters",
 			}
 			local modes = vim.deepcopy(c.default_modes)
-			vim.list_extend(modes, { first_six })
+			modes["first-six"] = first_six
 			c.setup({ modes = modes })
-			vim.keymap.set("n", "cr", "<Plug>(coerce-first-six)")
-			test_helpers.execute_keys("cru", "x")
+			test_helpers.execute_keys("cfu", "x")
 
 			local lines = vim.api.nvim_buf_get_lines(buf, 0, 1, true)
 			assert.are.same({ "MY_CASE yourCase" }, lines)
@@ -65,7 +63,13 @@ describe("coerce", function()
 
 	describe("static plug keymaps", function()
 		it("coerces with every default case", function()
-			c.setup({})
+			-- The static `cr{case}` keymaps would shadow the `cr` plug keymap below.
+			c.setup({
+				keymaps = {
+					register_static_mode_case_plug_keymaps = true,
+					register_static_mode_case_keymaps = false,
+				},
+			})
 			local expected = {
 				c = "myCase",
 				d = "my.case",
@@ -92,37 +96,24 @@ describe("coerce", function()
 
 	describe("setup", function()
 		describe("keymaps config", function()
-			---Returns whether the dynamic and the static keymaps exist after setup.
+			---Returns whether the plug keymaps exist after setup.
 			---
 			---Uses a remote Neovim, because plug keymaps persist after teardown.
 			local get_registered = function(keymaps)
 				return nvim:exec_lua(
 					[[
 					require("coerce").setup({ keymaps = ... })
-					return {
-						dynamic = vim.fn.maparg("<Plug>(coerce-normal)", "n") ~= "",
-						static = vim.fn.maparg("<Plug>(coerce-normal-u)", "n") ~= "",
-					}]],
+					return vim.fn.maparg("<Plug>(coerce-normal-u)", "n") ~= ""]],
 					{ keymaps }
 				)
 			end
 
-			it("registers all plug keymaps by default", function()
-				assert.are.same({ dynamic = true, static = true }, get_registered(nil))
+			it("doesn’t register plug keymaps by default", function()
+				assert.is_false(get_registered(nil))
 			end)
 
-			it("can disable static keymaps", function()
-				assert.are.same(
-					{ dynamic = true, static = false },
-					get_registered({ register_static_mode_case_plug_keymaps = false })
-				)
-			end)
-
-			it("can disable dynamic keymaps", function()
-				assert.are.same(
-					{ dynamic = false, static = true },
-					get_registered({ register_dynamic_mode_plug_keymaps = false })
-				)
+			it("can enable plug keymaps", function()
+				assert.is_true(get_registered({ register_static_mode_case_plug_keymaps = true }))
 			end)
 		end)
 	end)
@@ -130,19 +121,18 @@ describe("coerce", function()
 	describe("teardown", function()
 		it("unregisters keymaps", function()
 			c.setup({})
-			assert.are_not.same("", vim.fn.maparg("<Plug>(coerce-normal)", "n"))
+			assert.are_not.same("", vim.fn.maparg("cru", "n"))
 			c.teardown()
-			assert.are.same("", vim.fn.maparg("<Plug>(coerce-normal)", "n"))
+			assert.are.same("", vim.fn.maparg("cru", "n"))
 		end)
 	end)
 
 	it("works in visual mode", function()
 		local buf = test_helpers.create_buf({ "myCase" })
 		c.setup({})
-		vim.keymap.set("x", "gcr", "<Plug>(coerce-visual)")
 		-- `ve` selects the keyword
-		-- `cru` runs upper case coercion
-		test_helpers.execute_keys("vegcru", "x")
+		-- `gCu` runs upper case coercion
+		test_helpers.execute_keys("vegCu", "x")
 
 		local lines = vim.api.nvim_buf_get_lines(buf, 0, 1, true)
 		assert.are.same({ "MY_CASE" }, lines)
@@ -156,12 +146,10 @@ describe("coerce", function()
 
 	it("works with motion selection", function()
 		local buf = test_helpers.create_buf({ "myCase" })
-		vim.keymap.set("n", "gcr", "<Plug>(coerce-motion)")
 		c.setup({})
-		-- `gcr` starts the operator pending mode
-		-- `u` select upper case coercion
+		-- `gCu` starts the operator pending mode with upper case coercion
 		-- `e` select the keyword
-		test_helpers.execute_keys("gcrue", "x")
+		test_helpers.execute_keys("gCue", "x")
 
 		local lines = vim.api.nvim_buf_get_lines(buf, 0, 1, true)
 		assert.are.same({ "MY_CASE" }, lines)
@@ -172,13 +160,11 @@ describe("coerce", function()
 	it("supports dot repeats", function()
 		local buf = test_helpers.create_buf({ "myCase", "yourCase" })
 		c.setup({})
-		vim.keymap.set("n", "gcr", "<Plug>(coerce-motion)")
-		-- `gcr` starts the operator pending mode
-		-- `u` select upper case coercion
+		-- `gCu` starts the operator pending mode with upper case coercion
 		-- `e` select the keyword
 		-- `j` goes down a line
 		-- `.` repeats the last action
-		test_helpers.execute_keys("gcruej.", "x")
+		test_helpers.execute_keys("gCuej.", "x")
 
 		local lines = vim.api.nvim_buf_get_lines(buf, 0, 2, true)
 		assert.are.same({ "MY_CASE", "YOUR_CASE" }, lines)
@@ -209,9 +195,7 @@ describe("coerce", function()
 			}, { bufnr = buf })
 
 			c.setup({})
-			vim.keymap.set("n", "cr", "<Plug>(coerce-normal)")
-			-- `cr` starts the coercion
-			-- `u` select upper case coercion
+			-- `cru` runs upper case coercion
 			test_helpers.execute_keys("cru", "x")
 
 			local lines = vim.api.nvim_buf_get_lines(buf, 0, 2, true)
@@ -249,8 +233,7 @@ describe("coerce", function()
 			}, { bufnr = buf })
 
 			c.setup({})
-			vim.keymap.set("n", "cr", "<Plug>(coerce-normal-no-lsp)")
-			test_helpers.execute_keys("cru", "x")
+			test_helpers.execute_keys("cou", "x")
 
 			local lines = vim.api.nvim_buf_get_lines(buf, 0, 2, true)
 
@@ -269,10 +252,9 @@ describe("coerce", function()
 		local buf = test_helpers.create_buf({ "myCase" })
 		vim.keymap.set("n", "g@", '<cmd>echo "Pressed g@"<cr>')
 		c.setup({})
-		-- `gcr` starts the operator pending mode
-		-- `u` select upper case coercion
+		-- `gCu` starts the operator pending mode with upper case coercion
 		-- `e` select the keyword
-		test_helpers.execute_keys("gcrue", "x")
+		test_helpers.execute_keys("gCue", "x")
 
 		local lines = vim.api.nvim_buf_get_lines(buf, 0, 1, true)
 		assert.are.same({ "MY_CASE" }, lines)
@@ -287,10 +269,9 @@ describe("coerce", function()
 		require("coerce.vim.notify").notify = function(message, level)
 			notification = { message = message, level = level }
 		end
-		vim.keymap.set("x", "gcr", "<Plug>(coerce-visual)")
-		-- `vj` selects 2 lines
-		-- `cru` runs the upper case coersion
-		test_helpers.execute_keys("Vjgcru", "x")
+		-- `Vj` selects 2 lines
+		-- `gCu` runs the upper case coersion
+		test_helpers.execute_keys("VjgCu", "x")
 
 		local lines = vim.api.nvim_buf_get_lines(buf, 0, 2, true)
 		-- Nothing has changed.
@@ -309,7 +290,6 @@ describe("coerce", function()
 		vim.keymap.set("o", "i", '<cmd>echo "Pressed i"<cr>')
 		vim.keymap.set("o", "w", '<cmd>echo "Pressed w"<cr>')
 		c.setup({})
-		vim.keymap.set("n", "cr", "<Plug>(coerce-normal)")
 		-- `cru` runs upper case coercion
 		test_helpers.execute_keys("cru", "x")
 

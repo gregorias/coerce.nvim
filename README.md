@@ -35,10 +35,6 @@ Install the plugin with your preferred package manager, such as [Lazy]:
   config = function()
     -- Example configuration. For more options, see the configuration section.
     require("coerce").setup()
-    vim.keymap.set("n", "cr", "<Plug>(coerce-normal)", { desc = "Coerce word" })
-    vim.keymap.set("n", "co", "<Plug>(coerce-normal-no-lsp)", { desc = "Coerce word (no LSP)" })
-    vim.keymap.set("n", "gC", "<Plug>(coerce-motion)", { desc = "Coerce motion" })
-    vim.keymap.set("x", "gC", "<Plug>(coerce-visual)", { desc = "Coerce visual" })
   end,
 }
 ```
@@ -95,12 +91,12 @@ You can use Coerce to coerce [words][iskeyword] into various **cases** using
 
 ### Built-in modes
 
-| Vim mode | Selector                  | Transformer      | Keymap                         |
-| :------- | :------------------------ | :--------------- | :----------------------------- |
-| Normal   | current [word][iskeyword] | LSP rename/local | `<Plug>(coerce-normal)`        |
-| Normal   | current [word][iskeyword] | local            | `<Plug>(coerce-normal-no-lsp)` |
-| Normal   | motion selection          | local            | `<Plug>(coerce-motion)`        |
-| Visual   | visual selection          | local            | `<Plug>(coerce-visual)`        |
+| Name            | Vim mode | Selector                  | Transformer      | Keymap |
+| :-------------- | :------- | :------------------------ | :--------------- | :----- |
+| `normal`        | Normal   | current [word][iskeyword] | LSP rename/local | `cr`   |
+| `normal-no-lsp` | Normal   | current [word][iskeyword] | local            | `co`   |
+| `motion`        | Normal   | motion selection          | local            | `gC`   |
+| `visual`        | Visual   | visual selection          | local            | `gC`   |
 
 > [!TIP]
 > I recommend `cr` as keymap for the normal mode.
@@ -109,17 +105,12 @@ You can use Coerce to coerce [words][iskeyword] into various **cases** using
 
 ### Keymaps
 
-The plugin exposes the built-in modes as the following keymaps:
-
-- `<Plug>(coerce-normal)`
-- `<Plug>(coerce-normal-no-lsp)`
-- `<Plug>(coerce-motion)`
-- `<Plug>(coerce-visual)`
-
-Each of these keymaps waits for you to press a case key.
-Coerce also exposes each mode and case pair as
-`<Plug>(coerce-{mode}-{case key})`, e.g., `<Plug>(coerce-normal-s)` coerces the
+Setup maps each mode’s keymap followed by a case key, e.g., `crs` coerces the
 current word to snake_case.
+
+If you enable `keymaps.register_static_mode_case_plug_keymaps`, Coerce also
+exposes each mode and case pair as `<Plug>(coerce-{mode}-{case key})`, e.g.,
+`<Plug>(coerce-normal-s)`.
 
 ### Tips & tricks
 
@@ -155,28 +146,6 @@ With that, I can use `gp` to select whatever I have just coerced.
 
 ### Setup
 
-I recommend the following config:
-
-```lua
-require"coerce".setup{}
-local wke = require("coerce.keymaps").which_key_expand
-require("which-key").add({
-  { "cr", group = "+Coerce word", expand = wke.normal_mode, mode = "n" },
-  { "co", group = "+Coerce word (no LSP)", expand = wke.normal_no_lsp_mode, mode = "n" },
-  { "gC", group = "+Coerce motion", expand = wke.motion_mode, mode = "n" },
-  { "gC", group = "+Coerce visual", expand = wke.visual_mode, mode = "x" },
-})
-```
-
-but you may also use `vim.keymap` instead of [Which Key][which-key]:
-
-```lua
-vim.keymap.set("n", "cr", "<Plug>(coerce-normal)", { desc = "Coerce word" })
-vim.keymap.set("n", "co", "<Plug>(coerce-normal-no-lsp)", { desc = "Coerce word (no LSP)" })
-vim.keymap.set("n", "gC", "<Plug>(coerce-motion)", { desc = "Coerce motion" })
-vim.keymap.set("x", "gC", "<Plug>(coerce-visual)", { desc = "Coerce visual" })
-```
-
 The default configuration looks like so:
 
 ```lua
@@ -185,18 +154,48 @@ require"coerce".setup{
   cases = require"coerce".default_cases,
   -- If you don’t like the default modes, you can override this.
   modes = require"coerce".default_modes,
-  -- Which `<Plug>` keymaps to register.
-  -- You can shave off fractions of milliseconds by disabling unneeded features.
+  -- Which keymaps to register.
   keymaps = {
-    -- <Plug>(coerce-{mode}), which waits for a case key.
-    register_dynamic_mode_plug_keymaps = true,
     -- <Plug>(coerce-{mode}-{case key}), one for each mode and case.
-    register_static_mode_case_plug_keymaps = true,
+    register_static_mode_case_plug_keymaps = false,
+    -- Each mode’s keymap followed by a case key, e.g., `crs`.
+    register_static_mode_case_keymaps = true,
   },
 }
 ```
 
 You may freely modify the config parameters to your liking.
+
+### Changing keymaps
+
+To change a mode’s keymap, set its `keymap` field.
+To leave a mode without a keymap, set its `keymap` to `nil`:
+
+```lua
+local modes = vim.deepcopy(require"coerce".default_modes)
+modes.normal.keymap = "<leader>cr"
+modes["normal-no-lsp"].keymap = nil
+require"coerce".setup{ modes = modes }
+```
+
+If you’d rather map the keys yourself, switch to the `<Plug>` keymaps:
+
+```lua
+require"coerce".setup{
+  keymaps = {
+    register_static_mode_case_keymaps = false,
+    register_static_mode_case_plug_keymaps = true,
+  },
+}
+for _, case in ipairs(require"coerce".default_cases) do
+  vim.keymap.set(
+    "n",
+    "cr" .. case.keymap,
+    "<Plug>(coerce-normal-" .. case.keymap .. ")",
+    { desc = case.description }
+  )
+end
+```
 
 ### Register a new case
 
@@ -217,13 +216,13 @@ require"coerce".setup{ cases = cases }
 
 ### Register a new mode
 
-You can register a new mode by passing it to setup along with the default modes.
-Coerce exposes each mode as `<Plug>(coerce-{name})`:
+You can register a new mode by passing it to setup along with the default modes:
 
 ```lua
 local foo_mode = {
   name = "foo",
   vim_mode = "x",
+  keymap = "<leader>cf",
   coerce_mode = {
     selector = function(cb)
       local s, e = -- Your function that finds start and end points.
@@ -237,9 +236,8 @@ local foo_mode = {
   description = "Coerce with foo mode",
 }
 local modes = vim.deepcopy(require"coerce".default_modes)
-vim.list_extend(modes, { foo_mode })
+modes.foo = foo_mode
 require"coerce".setup{ modes = modes }
-vim.keymap.set("x", "<leader>cf", "<Plug>(coerce-foo)", { desc = "Coerce with foo mode" })
 ```
 
 ## ✅ Comparison to similar tools
