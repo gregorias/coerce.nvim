@@ -50,23 +50,33 @@ M.default_modes = {
 	},
 }
 
+---@class coerce.KeymapsConfigUser
+---@field register_dynamic_mode_plug_keymaps? boolean
+---@field register_static_mode_case_plug_keymaps? boolean
+
 ---The complete configuration for Coerce.
 ---
 ---@class coerce.Config
 ---@field cases table
 ---@field modes coerce.ModeKeymap[]
+---@field keymaps coerce.RegisterPlugKeymapsOpts
 
 ---The user-provided configuration table.
 ---
 ---@class coerce.ConfigUser
 ---@field cases? table
 ---@field modes? coerce.ModeKeymap[]
+---@field keymaps? coerce.KeymapsConfigUser
 
 ---@return coerce.Config
 M.get_default_config = function()
 	return {
 		cases = M.default_cases,
 		modes = M.default_modes,
+		keymaps = {
+			register_dynamic_mode_plug_keymaps = true,
+			register_static_mode_case_plug_keymaps = true,
+		},
 	}
 end
 
@@ -81,12 +91,16 @@ M.get_effective_config = function(user_config)
 	if user_config.modes then
 		effective_config.modes = user_config.modes
 	end
+	if user_config.keymaps then
+		effective_config.keymaps =
+			vim.tbl_extend("force", effective_config.keymaps, user_config.keymaps)
+	end
 	return effective_config
 end
 
 local effective_config = nil
 
---- Sets up the plugin.
+---Sets up the plugin.
 ---
 ---@param config? coerce.ConfigUser
 M.setup = function(config)
@@ -94,7 +108,11 @@ M.setup = function(config)
 	for _, case in ipairs(effective_config.cases) do
 		require("coerce.cases").register_case(case)
 	end
-	require("coerce.keymaps").register_plug_keymaps(effective_config.modes)
+	require("coerce.keymaps").register_plug_keymaps(
+		effective_config.modes,
+		effective_config.cases,
+		effective_config.keymaps
+	)
 end
 
 ---Tears down the plugin.

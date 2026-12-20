@@ -63,6 +63,70 @@ describe("coerce", function()
 		end)
 	end)
 
+	describe("static plug keymaps", function()
+		it("coerces with every default case", function()
+			c.setup({})
+			local expected = {
+				c = "myCase",
+				d = "my.case",
+				k = "my-case",
+				n = "m4e",
+				p = "MyCase",
+				s = "my_case",
+				u = "MY_CASE",
+				["/"] = "my/case",
+				[" "] = "my case",
+			}
+			for _, case in ipairs(c.default_cases) do
+				local buf = test_helpers.create_buf({ "myCase" })
+				vim.keymap.set("n", "cr", "<Plug>(coerce-normal-no-lsp-" .. case.keymap .. ")")
+				test_helpers.execute_keys("cr", "x")
+
+				local lines = vim.api.nvim_buf_get_lines(buf, 0, 1, true)
+				assert.are.same({ expected[case.keymap] }, lines)
+			end
+
+			c.teardown()
+		end)
+	end)
+
+	describe("setup", function()
+		describe("keymaps config", function()
+			---Returns whether the dynamic and the static keymaps exist after setup.
+			---
+			---Uses a remote Neovim, because plug keymaps persist after teardown.
+			local get_registered = function(keymaps)
+				return nvim:exec_lua(
+					[[
+					require("coerce").setup({ keymaps = ... })
+					return {
+						dynamic = vim.fn.maparg("<Plug>(coerce-normal)", "n") ~= "",
+						static = vim.fn.maparg("<Plug>(coerce-normal-u)", "n") ~= "",
+					}]],
+					{ keymaps }
+				)
+			end
+
+			it("registers all plug keymaps by default", function()
+				assert.are.same({ dynamic = true, static = true }, get_registered(nil))
+			end)
+
+			it("can disable static keymaps", function()
+				assert.are.same(
+					{ dynamic = true, static = false },
+					get_registered({ register_static_mode_case_plug_keymaps = false })
+				)
+			end)
+
+			it("can disable dynamic keymaps", function()
+				assert.are.same(
+					{ dynamic = false, static = true },
+					get_registered({ register_dynamic_mode_plug_keymaps = false })
+				)
+			end)
+		end)
+	end)
+
 	describe("teardown", function()
 		it("unregisters keymaps", function()
 			c.setup({})

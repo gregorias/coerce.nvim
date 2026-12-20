@@ -1,4 +1,7 @@
 ---A module with final keymaps and their utilities.
+---
+---"Static" refers to keymaps that come with each case preregistered in Neovim’s keymap table.
+---"Dynamic" refers to Coerce waiting for any char and matching it to registered Coerce case.
 local M = {}
 
 ---@alias coerce.VimMode 'n'|'v'|'x'|'o'|'i'|'c'
@@ -36,31 +39,64 @@ end
 ---@field coerce_mode coerce.Mode @The Coerce mode to run.
 ---@field description string @The description of this mode.
 
----Waits for a case character and coerces text with the matching case.
+---Coerces text with the given mode and case.
+---
+---Without a case, it waits for a case character and uses the matching case.
 ---
 ---@param mode coerce.Mode
-local coerce = function(mode)
-	local notify = require("coerce.vim.notify").notify
-	local case_char = require("coerce.input").get_char()
-	if case_char == nil then
-		return
-	end
-	for _, case in ipairs(require("coerce.cases").cases) do
-		if case_char == case.keymap then
-			require("coerce.conversion").spawn_coerce(mode, case.case, notify)
+---@param case? coerce.Case
+local coerce = function(mode, case)
+	if case == nil then
+		local case_char = require("coerce.input").get_char()
+		for _, c in ipairs(require("coerce.cases").cases) do
+			if case_char == c.keymap then
+				case = c
+				break
+			end
+		end
+		if case == nil then
 			return
 		end
 	end
+	local notify = require("coerce.vim.notify").notify
+	require("coerce.conversion").spawn_coerce(mode, case.case, notify)
 end
 
----Registers a `<Plug>` keymap for each mode.
+---Options for which `<Plug>` keymaps to register.
+---
+---@class coerce.RegisterPlugKeymapsOpts
+---@field register_dynamic_mode_plug_keymaps boolean @Register `<Plug>(coerce-{mode})`.
+---@field register_static_mode_case_plug_keymaps boolean @Register `<Plug>(coerce-{mode}-{case key})`.
+
+---Registers `<Plug>` keymaps.
+---
+---Depending on the options, it registers plug keymaps for:
+---
+--- - Each mode with dynamic case selection.
+--- - Each mode-case pair.
 ---
 ---@param modes coerce.ModeKeymap[]
-M.register_plug_keymaps = function(modes)
+---@param cases coerce.Case[]
+---@param opts coerce.RegisterPlugKeymapsOpts
+M.register_plug_keymaps = function(modes, cases, opts)
 	for _, mode in ipairs(modes) do
-		set_keymap(mode.vim_mode, "<Plug>(coerce-" .. mode.name .. ")", function()
-			coerce(mode.coerce_mode)
-		end, { desc = mode.description, silent = true })
+		if opts.register_dynamic_mode_plug_keymaps then
+			set_keymap(mode.vim_mode, "<Plug>(coerce-" .. mode.name .. ")", function()
+				coerce(mode.coerce_mode)
+			end, { desc = mode.description, silent = true })
+		end
+		if opts.register_static_mode_case_plug_keymaps then
+			for _, case in ipairs(cases) do
+				set_keymap(
+					mode.vim_mode,
+					"<Plug>(coerce-" .. mode.name .. "-" .. case.keymap .. ")",
+					function()
+						coerce(mode.coerce_mode, case)
+					end,
+					{ desc = case.description, silent = true }
+				)
+			end
+		end
 	end
 end
 

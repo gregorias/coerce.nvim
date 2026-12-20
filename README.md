@@ -107,12 +107,19 @@ You can use Coerce to coerce [words][iskeyword] into various **cases** using
 > For the visual mode, I recommend `gC` and not `cr` in order to avoid a conflict
 > with [the default `c`](https://neovim.io/doc/user/change.html#v_c).
 
+### Keymaps
+
 The plugin exposes the built-in modes as the following keymaps:
 
 - `<Plug>(coerce-normal)`
 - `<Plug>(coerce-normal-no-lsp)`
 - `<Plug>(coerce-motion)`
 - `<Plug>(coerce-visual)`
+
+Each of these keymaps waits for you to press a case key.
+Coerce also exposes each mode and case pair as
+`<Plug>(coerce-{mode}-{case key})`, e.g., `<Plug>(coerce-normal-s)` coerces the
+current word to snake_case.
 
 ### Tips & tricks
 
@@ -178,6 +185,14 @@ require"coerce".setup{
   cases = require"coerce".default_cases,
   -- If you don’t like the default modes, you can override this.
   modes = require"coerce".default_modes,
+  -- Which `<Plug>` keymaps to register.
+  -- You can shave off fractions of milliseconds by disabling unneeded features.
+  keymaps = {
+    -- <Plug>(coerce-{mode}), which waits for a case key.
+    register_dynamic_mode_plug_keymaps = true,
+    -- <Plug>(coerce-{mode}-{case key}), one for each mode and case.
+    register_static_mode_case_plug_keymaps = true,
+  },
 }
 ```
 

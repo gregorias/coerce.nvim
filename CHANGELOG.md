@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog][kac], and this project adheres to
 ### Added
 
 - Added the `modes` setup option for registering custom modes.
+- Added `<Plug>(coerce-{mode}-{case key})` keymaps for each mode and case pair,
+  e.g., `<Plug>(coerce-normal-s)`.
+- Added the `keymaps` setup option for choosing which `<Plug>` keymaps to
+  register.
 
 ### Changed
 

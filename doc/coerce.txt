@@ -88,12 +88,19 @@ BUILT-IN MODES                                         *coerce-builtin-modes*
 It is recommended to use `cr` as keymap for the normal mode. For the visual
 mode, `gC` is recommended to avoid a conflict with the default `c` |v_c|.
 
+KEYMAPS                                                       *coerce-keymaps*
+
 The plugin exposes the built-in modes as the following keymaps:
 
 - `<Plug>(coerce-normal)`
 - `<Plug>(coerce-normal-no-lsp)`
 - `<Plug>(coerce-motion)`
 - `<Plug>(coerce-visual)`
+
+Each of these keymaps waits for you to press a case key.
+Coerce also exposes each mode and case pair as
+`<Plug>(coerce-{mode}-{case key})`, e.g., `<Plug>(coerce-normal-s)` coerces
+the current word to snake_case.
 
 ------------------------------------------------------------------------------
 TIPS & TRICKS                                           *coerce-tips-tricks*
@@ -152,6 +159,15 @@ The default configuration looks like so:
       cases = require"coerce".default_cases,
       -- If you don’t like the default modes, you can override this.
       modes = require"coerce".default_modes,
+      -- Which `<Plug>` keymaps to register.
+      -- You can shave off fractions of milliseconds by disabling unneeded
+      -- features.
+      keymaps = {
+        -- <Plug>(coerce-{mode}), which waits for a case key.
+        register_dynamic_mode_plug_keymaps = true,
+        -- <Plug>(coerce-{mode}-{case key}), one for each mode and case.
+        register_static_mode_case_plug_keymaps = true,
+      },
     }
 <
 
