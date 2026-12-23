@@ -176,6 +176,13 @@ Neovim plugins are effectively Lua packages that just use Neovim as the
 intepreter.
 Using LuaRocks lets me easily install and use Busted or LuaCov for tests.
 
+### Default keymaps
+
+- I am neither using nor recommending `gc` prefix, because it is taken by the
+  built-in commenting operator.
+- I use `co` and `cr` in the normal mode, because it is safe:
+  `o` and `r` are not motions that would conflict with the change command.
+
 ### Defining keymaps
 
 This plugin delegates final keymap definition to the user and only provides

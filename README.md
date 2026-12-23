@@ -37,8 +37,8 @@ Install the plugin with your preferred package manager, such as [Lazy]:
     require("coerce").setup()
     vim.keymap.set("n", "cr", "<Plug>(coerce-normal)", { desc = "Coerce word" })
     vim.keymap.set("n", "co", "<Plug>(coerce-normal-no-lsp)", { desc = "Coerce word (no LSP)" })
-    vim.keymap.set("n", "gcr", "<Plug>(coerce-motion)", { desc = "Coerce motion" })
-    vim.keymap.set("x", "gcr", "<Plug>(coerce-visual)", { desc = "Coerce visual" })
+    vim.keymap.set("n", "gC", "<Plug>(coerce-motion)", { desc = "Coerce motion" })
+    vim.keymap.set("x", "gC", "<Plug>(coerce-visual)", { desc = "Coerce visual" })
   end,
 }
 ```
@@ -104,7 +104,7 @@ You can use Coerce to coerce [words][iskeyword] into various **cases** using
 
 > [!TIP]
 > I recommend `cr` as keymap for the normal mode.
-> For the visual mode, I recommend `gcr` and not `cr` in order to avoid a conflict
+> For the visual mode, I recommend `gC` and not `cr` in order to avoid a conflict
 > with [the default `c`](https://neovim.io/doc/user/change.html#v_c).
 
 The plugin exposes the built-in modes as the following keymaps:
@@ -156,8 +156,8 @@ local wke = require("coerce.keymaps").which_key_expand
 require("which-key").add({
   { "cr", group = "+Coerce word", expand = wke.normal_mode, mode = "n" },
   { "co", group = "+Coerce word (no LSP)", expand = wke.normal_no_lsp_mode, mode = "n" },
-  { "gcr", group = "+Coerce motion", expand = wke.motion_mode, mode = "n" },
-  { "gcr", group = "+Coerce visual", expand = wke.visual_mode, mode = "x" },
+  { "gC", group = "+Coerce motion", expand = wke.motion_mode, mode = "n" },
+  { "gC", group = "+Coerce visual", expand = wke.visual_mode, mode = "x" },
 })
 ```
 
@@ -166,8 +166,8 @@ but you may also use `vim.keymap` instead of [Which Key][which-key]:
 ```lua
 vim.keymap.set("n", "cr", "<Plug>(coerce-normal)", { desc = "Coerce word" })
 vim.keymap.set("n", "co", "<Plug>(coerce-normal-no-lsp)", { desc = "Coerce word (no LSP)" })
-vim.keymap.set("n", "gcr", "<Plug>(coerce-motion)", { desc = "Coerce motion" })
-vim.keymap.set("x", "gcr", "<Plug>(coerce-visual)", { desc = "Coerce visual" })
+vim.keymap.set("n", "gC", "<Plug>(coerce-motion)", { desc = "Coerce motion" })
+vim.keymap.set("x", "gC", "<Plug>(coerce-visual)", { desc = "Coerce visual" })
 ```
 
 The default configuration looks like so:
@@ -211,7 +211,7 @@ local foo_mode = {
   end,
   transformer = require"coerce.transformer".transform_local,
 }
-vim.keymap.set("v", "gc", function() require"coerce.keymaps".action(foo_mode) end, { desc = "Coerce with foo mode" })
+vim.keymap.set("v", "<leader>cf", function() require"coerce.keymaps".action(foo_mode) end, { desc = "Coerce with foo mode" })
 ```
 
 ## ✅ Comparison to similar tools
