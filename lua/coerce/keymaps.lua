@@ -1,14 +1,16 @@
 ---A module with final keymaps and their utilities.
 local M = {}
 
+---@alias coerce.VimMode 'n'|'v'|'x'|'o'|'i'|'c'
+
 ---The keymaps that this module has set, so that teardown can delete them.
 ---
----@type { vim_mode: string|string[], lhs: string }[]
+---@type { vim_mode: coerce.VimMode|coerce.VimMode[], lhs: string }[]
 local set_keymaps = {}
 
 ---Sets a keymap and remembers it for `unregister_keymaps`.
 ---
----@param vim_mode string|string[]
+---@param vim_mode coerce.VimMode|coerce.VimMode[]
 ---@param lhs string
 ---@param rhs function
 ---@param opts table
