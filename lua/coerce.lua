@@ -69,6 +69,7 @@ end
 
 ---Tears down the plugin.
 M.teardown = function()
+	require("coerce.keymaps").unregister_keymaps()
 	require("coerce.cases").unregister_all_cases()
 	effective_config = nil
 end

@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog][kac], and this project adheres to
 
 ### Fixed
 
+- `require("coerce").teardown()` now removes Coerce’s keymaps.
 - Fixed installation with Lazy failing on a stale rockspec module list.
 
 ### Security

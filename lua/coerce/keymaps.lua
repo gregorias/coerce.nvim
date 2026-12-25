@@ -1,6 +1,31 @@
 ---A module with final keymaps and their utilities.
 local M = {}
 
+---The keymaps that this module has set, so that teardown can delete them.
+---
+---@type { vim_mode: string|string[], lhs: string }[]
+local set_keymaps = {}
+
+---Sets a keymap and remembers it for `unregister_keymaps`.
+---
+---@param vim_mode string|string[]
+---@param lhs string
+---@param rhs function
+---@param opts table
+local set_keymap = function(vim_mode, lhs, rhs, opts)
+	vim.keymap.set(vim_mode, lhs, rhs, opts)
+	table.insert(set_keymaps, { vim_mode = vim_mode, lhs = lhs })
+end
+
+---Deletes all keymaps that this module has set.
+M.unregister_keymaps = function()
+	for _, keymap in ipairs(set_keymaps) do
+		-- The user might have already deleted the keymap.
+		pcall(vim.keymap.del, keymap.vim_mode, keymap.lhs)
+	end
+	set_keymaps = {}
+end
+
 ---The main action function for coercing text. This is used by the keymaps.
 ---
 ---@param mode coerce.Mode
@@ -20,16 +45,16 @@ end
 
 ---Registers the plugin keymaps.
 M.register_plug_keymaps = function()
-	vim.keymap.set("n", "<Plug>(coerce-normal)", function()
+	set_keymap("n", "<Plug>(coerce-normal)", function()
 		return M.action(require("coerce.mode").normal_mode)
 	end, { desc = "Coerce word", silent = true })
-	vim.keymap.set("n", "<Plug>(coerce-normal-no-lsp)", function()
+	set_keymap("n", "<Plug>(coerce-normal-no-lsp)", function()
 		return M.action(require("coerce.mode").normal_no_lsp_mode)
 	end, { desc = "Coerce word (no LSP)", silent = true })
-	vim.keymap.set("n", "<Plug>(coerce-motion)", function()
+	set_keymap("n", "<Plug>(coerce-motion)", function()
 		return M.action(require("coerce.mode").motion_mode)
 	end, { desc = "Coerce motion", silent = true })
-	vim.keymap.set("x", "<Plug>(coerce-visual)", function()
+	set_keymap("x", "<Plug>(coerce-visual)", function()
 		return M.action(require("coerce.mode").visual_mode)
 	end, { desc = "Coerce selection", silent = true })
 end
