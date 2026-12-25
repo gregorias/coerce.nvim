@@ -19,21 +19,25 @@ M.default_cases = {
 	{ keymap = " ", case = case_m.to_space_case, description = "space case" },
 }
 
----@class CoerceConfigUser
----@field cases? table
-
----@class CoerceConfig
+---The complete configuration for Coerce.
+---
+---@class coerce.Config
 ---@field cases table
 
----@return CoerceConfig
+---The user-provided configuration table.
+---
+---@class coerce.ConfigUser
+---@field cases? table
+
+---@return coerce.Config
 M.get_default_config = function()
 	return {
 		cases = M.default_cases,
 	}
 end
 
----@param user_config CoerceConfigUser
----@return CoerceConfig
+---@param user_config coerce.ConfigUser
+---@return coerce.Config
 M.get_effective_config = function(user_config)
 	local effective_config = M.get_default_config()
 
@@ -54,7 +58,7 @@ end
 
 --- Sets up the plugin.
 ---
----@param config? CoerceConfigUser
+---@param config? coerce.ConfigUser
 M.setup = function(config)
 	effective_config = M.get_effective_config(config or {})
 	for _, case in ipairs(effective_config.cases) do
