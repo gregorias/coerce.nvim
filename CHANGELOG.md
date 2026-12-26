@@ -21,7 +21,7 @@ The format is based on [Keep a Changelog][kac], and this project adheres to
 
 ### Chores
 
-## TBR — 2026-12-26
+## 7.0.0 — 2026-12-26
 
 To update your config, see [the migration guide](MIGRATION.md#from-v6-to-v7).
 
