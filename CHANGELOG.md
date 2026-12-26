@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog][kac], and this project adheres to
 
 ## Unreleased
 
+To update your config, see [the migration guide](MIGRATION.md#from-v6-to-v7).
+
 ### Added
 
 - Added the `modes` setup option for registering custom modes.

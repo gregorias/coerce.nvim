@@ -63,7 +63,7 @@ lint-markdown:
 
 # Check Markdown links
 check-links:
-    lychee --accept "100..=103,200..=299,403,429" --root-dir=. DEV.md README.md IDEAS.md
+    lychee --accept "100..=103,200..=299,403,429" --root-dir=. DEV.md README.md IDEAS.md MIGRATION.md CHANGELOG.md
 
 # Check Justfile formatting
 check-just:
