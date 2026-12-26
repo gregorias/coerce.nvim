@@ -118,7 +118,6 @@ graph LR
     subgraph "Utils"
       region
       string
-      table
     end
 
     subgraph "Neovim Utils"
