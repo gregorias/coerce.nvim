@@ -185,13 +185,26 @@ Using LuaRocks lets me easily install and use Busted or LuaCov for tests.
 
 ### Defining keymaps
 
-This plugin delegates final keymap definition to the user and only provides
+This plugin allows for final keymap definition to the user that only provides
 `<Plug>` and Which Key bindings.
 
 This avoids adding yet another flawed DSL for setting up keymaps.
-Previous version had a DSL for setting up keymaps and masking them.
-It was additional complexity, less powerful, and less flexible than direct
-keymap setting.
+
+We still provide a default that sets keymaps for the user for ergonomics.
+
+### Static keymaps
+
+Setup registers a keymap for each mode and case pair, e.g., `crs`, instead of
+one keymap per mode that waits for a case key.
+
+Key hints need to see every case.
+Which Key’s `expand` used to provide that for the waiting keymaps, but Which
+Key runs the expanded entries itself, so they work only at the primary cursor
+of Neovim’s multicursor.
+Preregistering all cases makes them regular keymaps, which Which Key lists and
+Neovim runs at every cursor.
+
+The many keymaps are cheap: one costs about 3 µs to register.
 
 ### No dynamic mode/case registration
 
