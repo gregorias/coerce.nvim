@@ -38,6 +38,10 @@ init:
     ./scripts/install-which-key.sh
     direnv allow
 
+# Record the demo GIF (assets/coerce-session.gif)
+record-demo:
+    ./scripts/record-demo
+
 clean-test:
     rm -fr .tests/xdg/local
     rm -f  .tests/xdg/config/nvim/nvim-pack-lock.json

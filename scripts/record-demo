@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Records the demo GIF, assets/coerce-session.gif, with VHS.
+#
+# Requires VHS (https://github.com/charmbracelet/vhs) and ttyd.
+# Neovim runs with an isolated config in a temporary directory.
+
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$repo_root"
+
+demo_dir="$(mktemp -d)"
+trap 'rm -rf "$demo_dir"' EXIT
+
+export XDG_CONFIG_HOME="$demo_dir/config"
+export XDG_DATA_HOME="$demo_dir/data"
+export XDG_STATE_HOME="$demo_dir/state"
+export XDG_CACHE_HOME="$demo_dir/cache"
+export COERCE_DEMO_DIR="$demo_dir/work"
+export COERCE_DEMO_CONFIG="$repo_root/scripts/demo/config.lua"
+
+mkdir -p "$COERCE_DEMO_DIR"
+cp scripts/demo/example.lua "$COERCE_DEMO_DIR/init.lua"
+
+# Install the plugins before recording, so that the recording doesn’t wait for downloads.
+nvim --headless -u "$COERCE_DEMO_CONFIG" +qa
+
+vhs scripts/demo/session.tape

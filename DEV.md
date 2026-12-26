@@ -29,6 +29,18 @@ To generate and open a test coverage report:
 rm luacov.stats.out && just test && just generate-test-coverage-report && open luacov-html/index.html
 ```
 
+### Demo GIF
+
+To re-record the demo GIF, `assets/coerce-session.gif`:
+
+```shell
+just record-demo
+```
+
+The recording requires [VHS] and ttyd.
+`scripts/demo/session.tape` types the session into Neovim, which runs with
+the isolated config in `scripts/demo/config.lua`.
+
 ### Version release & distribution
 
 1. Cut off a version in `CHANGELOG.md` by moving the content of “Unreleased” to
@@ -222,6 +234,7 @@ impact[^lazy-impact] on the initial render.
 [Lychee]: https://github.com/lycheeverse/lychee
 [Just]: https://just.systems/
 [Stylua]: https://github.com/JohnnyMorganz/StyLua
+[VHS]: https://github.com/charmbracelet/vhs
 
 [^lazy-impact]:
 
