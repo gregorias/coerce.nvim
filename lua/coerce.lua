@@ -76,14 +76,14 @@ M.default_modes = {
 ---The complete configuration for Coerce.
 ---
 ---@class coerce.Config
----@field cases table
+---@field cases coerce.Case[]
 ---@field modes coerce.ModeKeymap[]
 ---@field keymaps coerce.KeymapsConfig
 
 ---The user-provided configuration table.
 ---
 ---@class coerce.ConfigUser
----@field cases? table
+---@field cases? coerce.Case[]
 ---@field modes? coerce.ModeKeymap[]
 ---@field keymaps? coerce.KeymapsConfigUser
 
@@ -125,10 +125,6 @@ local effective_config = nil
 ---@param config? coerce.ConfigUser
 M.setup = function(config)
 	effective_config = M.get_effective_config(config or {})
-	for _, case in ipairs(effective_config.cases) do
-		require("coerce.cases").register_case(case)
-	end
-
 	if effective_config.keymaps.register_static_mode_case_plug_keymaps then
 		require("coerce.keymaps").register_plug_keymaps(
 			vim.tbl_values(effective_config.modes),
@@ -150,7 +146,10 @@ M.setup = function(config)
 		end)
 		:totable()
 	if effective_config.keymaps.register_static_mode_case_keymaps then
-		require("coerce.keymaps").set_static_mode_case_keymaps(static_mode_keymaps)
+		require("coerce.keymaps").set_static_mode_case_keymaps(
+			static_mode_keymaps,
+			effective_config.cases
+		)
 	end
 	if effective_config.keymaps.register_which_key_groups then
 		local ok, wk = pcall(require, "which-key")
@@ -163,7 +162,6 @@ end
 ---Tears down the plugin.
 M.teardown = function()
 	require("coerce.keymaps").unregister_keymaps()
-	require("coerce.cases").unregister_all_cases()
 	effective_config = nil
 end
 

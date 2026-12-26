@@ -75,13 +75,13 @@ M.register_plug_keymaps = function(modes, cases)
 	end
 end
 
----Sets keymaps for each combination of keymap mode and registered case.
+---Sets keymaps for each combination of keymap mode and case.
 ---
 ---@param mode_keymaps table<coerce.StaticModeKeymap>
-M.set_static_mode_case_keymaps = function(mode_keymaps)
-	local cases = require("coerce.cases").cases
+---@param cases coerce.Case[]
+M.set_static_mode_case_keymaps = function(mode_keymaps, cases)
 	for _, mode_keymap in pairs(mode_keymaps) do
-		for _, case in pairs(cases) do
+		for _, case in ipairs(cases) do
 			set_keymap(mode_keymap.vim_mode, mode_keymap.keymap .. case.keymap, function()
 				coerce(mode_keymap.coerce_mode, case)
 			end, { desc = case.description, silent = true })

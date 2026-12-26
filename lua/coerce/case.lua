@@ -3,6 +3,15 @@
 ---This module contains the case functions.
 local M = {}
 
+---@alias coerce.CaseFunction fun(str: string): string
+
+---The case function with metadata.
+---
+---@class coerce.Case
+---@field case coerce.CaseFunction @The function to convert a string into this case.
+---@field keymap string @The keymap to trigger this case.
+---@field description string @The description of this case, to be shown in Which Key.
+
 ---Converts a keyword into PascalCase.
 ---
 ---@param str string the string to convert

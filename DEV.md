@@ -106,12 +106,10 @@ graph LR
       case
       mode
       keymaps
-      cases -.-> case
       transformer
       conversion ---> mode
       mode --> selector
       mode --> transformer
-      keymaps ---> cases
       keymaps ---> conversion
     end
 
@@ -147,7 +145,6 @@ graph LR
   end
 
   coerce --> case
-  coerce --> cases
   coerce --> mode
   coerce --> keymaps
 
