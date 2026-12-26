@@ -9,10 +9,6 @@ The format is based on [Keep a Changelog][kac], and this project adheres to
 
 ### Added
 
-- Added highlighting of coerced text, like post-yank highlighting.
-  Configure it with the `highlight` setup option and the `CoerceChanged`
-  highlight group.
-
 ### Changed
 
 ### Deprecated
@@ -22,6 +18,16 @@ The format is based on [Keep a Changelog][kac], and this project adheres to
 ### Fixed
 
 ### Security
+
+### Chores
+
+## TBR — 2026-12-26
+
+### Added
+
+- Added highlighting of coerced text, like post-yank highlighting.
+  Configure it with the `highlight` setup option and the `CoerceChanged`
+  highlight group.
 
 ### Chores
 
