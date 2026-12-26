@@ -165,13 +165,13 @@ graph LR
 - **vim/**:
   Utilities for Neovim API.
 
-## ARDs
+## ADRs
 
 ### Using LuaRocks
 
 I set up this plugin as a Lua package using LuaRocks.
 Neovim plugins are effectively Lua packages that just use Neovim as the
-intepreter.
+interpreter.
 Using LuaRocks lets me easily install and use Busted or LuaCov for tests.
 
 ### Default keymaps
