@@ -73,12 +73,21 @@ M.default_modes = {
 ---@field register_static_mode_case_keymaps? boolean
 ---@field register_which_key_groups? boolean
 
+---@class coerce.HighlightConfig
+---@field enabled boolean @Whether to briefly highlight coerced text.
+---@field timeout integer @How long the highlight lasts in milliseconds.
+
+---@class coerce.HighlightConfigUser
+---@field enabled? boolean
+---@field timeout? integer
+
 ---The complete configuration for Coerce.
 ---
 ---@class coerce.Config
 ---@field cases coerce.Case[]
 ---@field modes coerce.ModeKeymap[]
 ---@field keymaps coerce.KeymapsConfig
+---@field highlight coerce.HighlightConfig
 
 ---The user-provided configuration table.
 ---
@@ -86,6 +95,7 @@ M.default_modes = {
 ---@field cases? coerce.Case[]
 ---@field modes? coerce.ModeKeymap[]
 ---@field keymaps? coerce.KeymapsConfigUser
+---@field highlight? coerce.HighlightConfigUser
 
 ---@return coerce.Config
 M.get_default_config = function()
@@ -96,6 +106,10 @@ M.get_default_config = function()
 			register_static_mode_case_plug_keymaps = false,
 			register_static_mode_case_keymaps = true,
 			register_which_key_groups = true,
+		},
+		highlight = {
+			enabled = true,
+			timeout = 500,
 		},
 	}
 end
@@ -115,6 +129,10 @@ M.get_effective_config = function(user_config)
 		effective_config.keymaps =
 			vim.tbl_extend("force", effective_config.keymaps, user_config.keymaps)
 	end
+	if user_config.highlight then
+		effective_config.highlight =
+			vim.tbl_extend("force", effective_config.highlight, user_config.highlight)
+	end
 	return effective_config
 end
 
@@ -125,10 +143,22 @@ local effective_config = nil
 ---@param config? coerce.ConfigUser
 M.setup = function(config)
 	effective_config = M.get_effective_config(config or {})
+	---@type coerce.CoerceOpts
+	local coerce_opts = { highlight = effective_config.highlight }
+	if effective_config.highlight.enabled then
+		local highlight_m = require("coerce.highlight")
+		highlight_m.define_higroup()
+		-- `:colorscheme` clears highlight groups, so define the group again.
+		vim.api.nvim_create_autocmd("ColorScheme", {
+			group = vim.api.nvim_create_augroup("coerce", { clear = true }),
+			callback = highlight_m.define_higroup,
+		})
+	end
 	if effective_config.keymaps.register_static_mode_case_plug_keymaps then
 		require("coerce.keymaps").register_plug_keymaps(
 			vim.tbl_values(effective_config.modes),
-			effective_config.cases
+			effective_config.cases,
+			coerce_opts
 		)
 	end
 	---@type coerce.StaticModeKeymap[]
@@ -148,7 +178,8 @@ M.setup = function(config)
 	if effective_config.keymaps.register_static_mode_case_keymaps then
 		require("coerce.keymaps").set_static_mode_case_keymaps(
 			static_mode_keymaps,
-			effective_config.cases
+			effective_config.cases,
+			coerce_opts
 		)
 	end
 	if effective_config.keymaps.register_which_key_groups then
@@ -162,6 +193,7 @@ end
 ---Tears down the plugin.
 M.teardown = function()
 	require("coerce.keymaps").unregister_keymaps()
+	pcall(vim.api.nvim_del_augroup_by_name, "coerce")
 	effective_config = nil
 end
 

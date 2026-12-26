@@ -106,8 +106,10 @@ graph LR
       case
       mode
       keymaps
+      highlight
       transformer
       conversion ---> mode
+      conversion --> highlight
       mode --> selector
       mode --> transformer
       keymaps ---> conversion

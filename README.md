@@ -163,10 +163,26 @@ require"coerce".setup{
     -- Which Key groups for the mode keymaps.
     register_which_key_groups = true,
   },
+  -- Briefly highlight coerced text, like post-yank highlighting.
+  highlight = {
+    enabled = true,
+    -- How long the highlight lasts in milliseconds.
+    timeout = 150,
+  },
 }
 ```
 
 You may freely modify the config parameters to your liking.
+
+### Highlighting
+
+Coerce briefly highlights coerced text with the `CoerceChanged` highlight
+group, which links to `IncSearch` by default.
+To change the highlight, set the group in your config:
+
+```lua
+vim.api.nvim_set_hl(0, "CoerceChanged", { link = "Visual" })
+```
 
 ### Changing keymaps
 
@@ -259,6 +275,7 @@ change case of the current keyword, Coerce is simpler.
 | Kebab case                         |   ✅   |           ✅           |         ✅         |
 | [Numeronym] “case”                 |   ✅   |           ❌           |         ❌         |
 | Dot repeat support                 |   ✅   |           ✅           |         ✅         |
+| Post-coercion highlighting         |   ✅   |           ❌           |         ❌         |
 | Custom case support                |   ✅   |           ❌           |         ❌         |
 | Custom mode support                |   ✅   |           ❌           |         ❌         |
 

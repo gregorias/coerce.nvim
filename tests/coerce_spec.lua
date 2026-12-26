@@ -127,6 +127,71 @@ describe("coerce", function()
 		end)
 	end)
 
+	describe("highlight", function()
+		---Returns the highlighted ranges as `{ row, start col, end col }`.
+		local get_highlights = function(buf)
+			return vim.iter(require("coerce.highlight").get_highlights(buf))
+				:map(function(mark)
+					return { mark[2], mark[3], mark[4].end_col }
+				end)
+				:totable()
+		end
+
+		it("highlights the coerced text", function()
+			local buf = test_helpers.create_buf({ "a myCase" })
+			vim.api.nvim_win_set_cursor(0, { 1, 2 })
+			c.setup({})
+			test_helpers.execute_keys("cou", "x")
+
+			assert.are.same({ "a MY_CASE" }, vim.api.nvim_buf_get_lines(buf, 0, 1, true))
+			assert.are.same({ { 0, 2, 9 } }, get_highlights(buf))
+
+			c.teardown()
+		end)
+
+		it("clears the previous highlight", function()
+			local buf = test_helpers.create_buf({ "myCase", "yourCase" })
+			c.setup({})
+			test_helpers.execute_keys("cou", "x")
+			vim.api.nvim_win_set_cursor(0, { 2, 0 })
+			test_helpers.execute_keys("cou", "x")
+
+			assert.are.same({ { 1, 0, 9 } }, get_highlights(buf))
+
+			c.teardown()
+		end)
+
+		it("can be disabled", function()
+			local buf = test_helpers.create_buf({ "myCase" })
+			c.setup({ highlight = { enabled = false } })
+			test_helpers.execute_keys("cou", "x")
+
+			assert.are.same({ "MY_CASE" }, vim.api.nvim_buf_get_lines(buf, 0, 1, true))
+			assert.are.same({}, get_highlights(buf))
+
+			c.teardown()
+		end)
+
+		it("clears the highlight after the timeout", function()
+			local buf = test_helpers.create_buf({ "myCase" })
+			c.setup({ highlight = { timeout = 10 } })
+			test_helpers.execute_keys("cou", "x")
+
+			assert.are.same({ { 0, 0, 7 } }, get_highlights(buf))
+			assert.is_true(vim.wait(1000, function()
+				return #get_highlights(buf) == 0
+			end))
+
+			c.teardown()
+		end)
+
+		it("links the highlight group to IncSearch by default", function()
+			c.setup({})
+			assert.are.same("IncSearch", vim.api.nvim_get_hl(0, { name = "CoerceChanged" }).link)
+			c.teardown()
+		end)
+	end)
+
 	it("works in visual mode", function()
 		local buf = test_helpers.create_buf({ "myCase" })
 		c.setup({})
@@ -173,7 +238,7 @@ describe("coerce", function()
 	end)
 
 	it("uses LSP’s rename method when available", function()
-		local lines = nvim:exec_lua(
+		local result = nvim:exec_lua(
 			[[
 			local c = require("coerce")
 		  local test_helpers = require("tests.helpers")
@@ -199,16 +264,23 @@ describe("coerce", function()
 			test_helpers.execute_keys("cru", "x")
 
 			local lines = vim.api.nvim_buf_get_lines(buf, 0, 2, true)
+			local highlights = vim.iter(require("coerce.highlight").get_highlights(buf))
+				:map(function(mark)
+					return { mark[2], mark[3], mark[4].end_col }
+				end)
+				:totable()
 
 			vim.lsp.get_client_by_id(client_id):stop(true)
 			vim.api.nvim_buf_delete(buf, { force = true })
 
 			c.teardown()
 
-			return lines]],
+			return { lines, highlights }]],
 			{}
 		)
-		assert.are.same({ "MY_CASE", "local MY_CASE" }, lines)
+		assert.are.same({ "MY_CASE", "local MY_CASE" }, result[1])
+		-- Only the word under the cursor gets highlighted.
+		assert.are.same({ { 0, 0, 7 } }, result[2])
 	end)
 
 	it("coerces current word without LSP using normal_no_lsp_mode", function()

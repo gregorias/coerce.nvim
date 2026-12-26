@@ -7,9 +7,10 @@ local M = {}
 ---
 ---@param mode coerce.Mode
 ---@param case coerce.Case
-local coerce = function(mode, case)
+---@param opts coerce.CoerceOpts
+local coerce = function(mode, case, opts)
 	local notify = require("coerce.vim.notify").notify
-	require("coerce.conversion").spawn_coerce(mode, case.case, notify)
+	require("coerce.conversion").spawn_coerce(mode, case.case, notify, opts)
 end
 
 ---@alias coerce.VimMode 'n'|'v'|'x'|'o'|'i'|'c'
@@ -60,14 +61,15 @@ end
 ---
 ---@param modes coerce.ModeKeymap[]
 ---@param cases coerce.Case[]
-M.register_plug_keymaps = function(modes, cases)
+---@param opts coerce.CoerceOpts
+M.register_plug_keymaps = function(modes, cases, opts)
 	for _, mode in ipairs(modes) do
 		for _, case in ipairs(cases) do
 			set_keymap(
 				mode.vim_mode,
 				M.get_static_mode_case_plug_keymap_name(mode.name, case.keymap),
 				function()
-					coerce(mode.coerce_mode, case)
+					coerce(mode.coerce_mode, case, opts)
 				end,
 				{ desc = case.description, silent = true }
 			)
@@ -79,11 +81,12 @@ end
 ---
 ---@param mode_keymaps table<coerce.StaticModeKeymap>
 ---@param cases coerce.Case[]
-M.set_static_mode_case_keymaps = function(mode_keymaps, cases)
+---@param opts coerce.CoerceOpts
+M.set_static_mode_case_keymaps = function(mode_keymaps, cases, opts)
 	for _, mode_keymap in pairs(mode_keymaps) do
 		for _, case in ipairs(cases) do
 			set_keymap(mode_keymap.vim_mode, mode_keymap.keymap .. case.keymap, function()
-				coerce(mode_keymap.coerce_mode, case)
+				coerce(mode_keymap.coerce_mode, case, opts)
 			end, { desc = case.description, silent = true })
 		end
 	end

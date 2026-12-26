@@ -32,5 +32,16 @@ describe("coerce", function()
 			return vim.deep_equal(lines, expected)
 		end)
 		assert.are.same(expected, lines)
+
+		local highlights = nvim:exec_lua(
+			[[
+			return vim.iter(require("coerce.highlight").get_highlights(0))
+				:map(function(mark)
+					return { mark[2], mark[3], mark[4].end_col }
+				end)
+				:totable()]],
+			{}
+		)
+		assert.are.same({ { 0, 0, 7 }, { 1, 0, 7 } }, highlights)
 	end)
 end)

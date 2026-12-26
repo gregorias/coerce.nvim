@@ -148,7 +148,24 @@ The default configuration looks like so:
         -- Which Key groups for the mode keymaps.
         register_which_key_groups = true,
       },
+      -- Briefly highlight coerced text, like post-yank highlighting.
+      highlight = {
+        enabled = true,
+        -- How long the highlight lasts in milliseconds.
+        timeout = 150,
+      },
     }
+<
+
+HIGHLIGHTING                                           *coerce-highlighting*
+
+                                                          *hl-CoerceChanged*
+Coerce briefly highlights coerced text with the `CoerceChanged` highlight
+group, which links to `IncSearch` by default. To change the highlight, set the
+group in your config:
+
+>lua
+    vim.api.nvim_set_hl(0, "CoerceChanged", { link = "Visual" })
 <
 
 CHANGING KEYMAPS                                    *coerce-changing-keymaps*
@@ -243,6 +260,7 @@ LSP rename                         YES     YES        NO
 Kebab case                         YES     YES        YES
 Numeronym "case"                   YES     NO         NO
 Dot repeat support                 YES     YES        YES
+Post-coercion highlighting         YES     NO         NO
 Custom case support                YES     NO         NO
 Custom mode support                YES     NO         NO
 

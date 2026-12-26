@@ -8,17 +8,15 @@ local selector_m = require("coerce.selector")
 
 ---@class coerce.Mode
 ---@field selector fun(cb: fun(region_or_error: coerce.Region | string)): nil @A function that selects a region of text. It takes a callback that receives either a region or an error message.
----@field transformer fun(selected_region: coerce.Region, apply: coerce.CaseFunction)
+---@field transformer fun(selected_region: coerce.Region, apply: coerce.CaseFunction) @A function that transforms the selected region. It runs in a task, so it may be a task function.
 ---@field post_processor? fun(): nil @A function that is called after the coercion is done.
 
 ---@type coerce.Mode
 M.normal_mode = {
 	selector = selector_m.select_current_word,
-	transformer = function(selected_region, apply)
+	transformer = function(...)
 		local transformer_m = require("coerce.transformer")
-		return vim.async
-			.run(transformer_m.transform_lsp_rename_with_local_failover, selected_region, apply)
-			:raise_on_error()
+		return transformer_m.transform_lsp_rename_with_local_failover(...)
 	end,
 }
 

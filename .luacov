@@ -22,6 +22,7 @@ return {
     ["coerce"] = "lua/coerce.lua",
     ["coerce.case"] = "lua/coerce/case.lua",
     ["coerce.conversion"] = "lua/coerce/conversion.lua",
+    ["coerce.highlight"] = "lua/coerce/highlight.lua",
     ["coerce.keymaps"] = "lua/coerce/keymaps.lua",
     ["coerce.mode"] = "lua/coerce/mode.lua",
     ["coerce.operator"] = "lua/coerce/operator.lua",

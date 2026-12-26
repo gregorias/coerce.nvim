@@ -9,6 +9,10 @@ The format is based on [Keep a Changelog][kac], and this project adheres to
 
 ### Added
 
+- Added highlighting of coerced text, like post-yank highlighting.
+  Configure it with the `highlight` setup option and the `CoerceChanged`
+  highlight group.
+
 ### Changed
 
 ### Deprecated
