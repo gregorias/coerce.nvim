@@ -100,7 +100,7 @@ graph LR
   coerce[coerce.lua]
 
   subgraph "coerce/"
-    input
+    health
 
     subgraph "Logic"
       case
@@ -109,11 +109,9 @@ graph LR
       cases -.-> case
       transformer
       conversion ---> mode
-      conversion ---> cases
       mode --> selector
       mode --> transformer
       keymaps ---> cases
-      keymaps ---> mode
       keymaps ---> conversion
     end
 
@@ -137,21 +135,21 @@ graph LR
     case --> string
     transformer --> region
     selector --> region
-
-    keymaps -- "fetch case char" --> input
+    operator --> region
+    visual --> region
 
     selector --> operator
     selector --> visual
 
-    transformer --> vim
+    keymaps --> vim
     transformer --> vim
     operator --> vim
     visual --> vim
   end
 
   coerce --> case
+  coerce --> cases
   coerce --> mode
-  coerce --> conversion
   coerce --> keymaps
 
   vim-api --> region
