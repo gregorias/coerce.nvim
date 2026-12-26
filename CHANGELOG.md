@@ -7,6 +7,22 @@ The format is based on [Keep a Changelog][kac], and this project adheres to
 
 ## Unreleased
 
+### Added
+
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+### Chores
+
+## TBR — 2026-12-26
+
 To update your config, see [the migration guide](MIGRATION.md#from-v6-to-v7).
 
 ### Added
@@ -31,8 +47,6 @@ To update your config, see [the migration guide](MIGRATION.md#from-v6-to-v7).
 - **Breaking:** `require("coerce").default_modes` is now a table keyed by mode
   name instead of a list.
 
-### Deprecated
-
 ### Removed
 
 - **Breaking:** Removed the `<Plug>(coerce-{mode})` keymaps, which waited for a
@@ -54,9 +68,6 @@ To update your config, see [the migration guide](MIGRATION.md#from-v6-to-v7).
 ### Fixed
 
 - `require("coerce").teardown()` now removes Coerce’s keymaps.
-- Fixed installation with Lazy failing on a stale rockspec module list.
-
-### Security
 
 ### Chores
 
